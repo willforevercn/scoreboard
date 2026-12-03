@@ -2,6 +2,17 @@
 
 All notable changes to the scoreboard. Versions follow the order of merged pull requests; dates are commit dates.
 
+## 1.4.3 — 2026-12-03
+
+### Fixed
+- Match completion (`matchOver: true`) is now persisted to `localStorage`, so reloading after a finished match no longer offers to resume it.
+- Scoreboard taps and `SERVE` tag clicks now work with a mouse on touch-capable laptops/tablets (`lastTouchEnd` deduplication instead of `'ontouchstart' in window`).
+- Touch gesture detection eliminates the 10–30px tap dead zone, ignores horizontal swipes, and clears state on `touchcancel`.
+- Shrinking match format (`Bo3`/`Bo5`/`Bo7`) below already-won sets is blocked mid-match.
+- Legacy `stack` layout preferences are migrated to `auto` when resuming an in-progress match.
+- Team name inputs allow text selection on iOS Safari, and Team 2's name in stacked portrait mode no longer overlaps the sets pill.
+- Service worker adds a 3s fetch timeout for flaky networks and restricts HTML fallback to navigation requests.
+
 ## 1.4.2 — 2026-09-28
 
 ### Changed
