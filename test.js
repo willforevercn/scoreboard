@@ -55,7 +55,8 @@ global.console = { ...console, warn() {} };   // silence AudioContext warnings f
 const api = eval(code + `
   ;({ state, updateScore, swapTeams, confirmGameWin, undoWinningPoint, getServingTeam, setServingTeam, isDecidingGame,
       resetAll, renderUI, saveState, loadSavedState, isMatchInProgress, applySavedState, teamName, isCJK, isRotated,
-      isStacked, upAxisDelta, applyLayout, setupGestureHandlers, canSelectBestOf })`);
+      isStacked, upAxisDelta, applyLayout, setupGestureHandlers, canSelectBestOf,
+      loadHistory, recordMatchHistory, deleteHistoryEntry, clearHistory, groupHistoryByDate, toLocalDateKey, formatDateLabel, renderHistoryModal })`);
 const { state } = api;
 
 function fresh(overrides = {}) {
@@ -279,6 +280,67 @@ test('gestures: 12px tap drift, horizontal swipe ignored, vertical swipe, hybrid
     window.matchMedia = origMatchMedia;
     if (!hadTouch) delete window.ontouchstart;
   }
+});
+
+test('match history: auto-recorded on match end (survives swaps & resetAll)', () => {
+  api.clearHistory();
+  fresh();
+  // Game 1: Percy (id 1) wins 11-6 -> auto swaps sides (Li id 2 on left, Percy id 1 on right)
+  state.team1.score = 11; state.team2.score = 6; state.pendingWin = { winner: 1 }; api.confirmGameWin();
+  // Game 2: Percy (now team2) wins 11-4 -> auto swaps back
+  state.team2.score = 11; state.team1.score = 4; state.pendingWin = { winner: 2 }; api.confirmGameWin();
+  // Game 3: Percy (team1) wins 11-8 -> match over 3-0
+  state.team1.score = 11; state.team2.score = 8; state.pendingWin = { winner: 1 }; api.confirmGameWin();
+
+  const list = api.loadHistory();
+  assert.equal(list.length, 1);
+  assert.equal(list[0].winnerId, 1);
+  assert.deepEqual([list[0].p1.name, list[0].p1.sets, list[0].p2.name, list[0].p2.sets], ['Percy', 3, 'Li', 0]);
+  assert.deepEqual(list[0].games.map(g => [g.s1, g.s2]), [[11, 6], [11, 4], [11, 8]]);
+
+  // Resetting current match must not clear match history
+  api.resetAll();
+  assert.equal(api.loadHistory().length, 1);
+});
+
+test('match history: grouped by date descending, most recent match first within each day', () => {
+  const tOld = new Date(2026, 11, 1, 18, 0).getTime();
+  const tMid1 = new Date(2026, 11, 2, 10, 0).getTime();
+  const tMid2 = new Date(2026, 11, 2, 21, 30).getTime();
+  const tNew = new Date(2026, 11, 3, 9, 15).getTime();
+
+  const groups = api.groupHistoryByDate([
+    { id: 'old', endedAt: tOld, dateKey: api.toLocalDateKey(tOld) },
+    { id: 'mid1', endedAt: tMid1, dateKey: api.toLocalDateKey(tMid1) },
+    { id: 'new', endedAt: tNew, dateKey: api.toLocalDateKey(tNew) },
+    { id: 'mid2', endedAt: tMid2, dateKey: api.toLocalDateKey(tMid2) }
+  ]);
+
+  assert.deepEqual(groups.map(g => g.dateKey), ['2026-12-03', '2026-12-02', '2026-12-01']);
+  assert.deepEqual(groups[1].items.map(i => i.id), ['mid2', 'mid1']);
+  assert.equal(api.formatDateLabel('2026-12-03', tNew), 'Today · 2026-12-03');
+  assert.equal(api.formatDateLabel('2026-12-02', tNew), 'Yesterday · 2026-12-02');
+  assert.equal(api.formatDateLabel('2026-12-01', tNew), '2026-12-01');
+});
+
+test('match history: delete single entry, render modal, and clear all', () => {
+  api.clearHistory();
+  fresh();
+  api.recordMatchHistory(new Date(2026, 11, 2, 15, 0).getTime());
+  api.recordMatchHistory(new Date(2026, 11, 3, 9, 0).getTime());
+  const all = api.loadHistory();
+  assert.equal(all.length, 2);
+
+  api.renderHistoryModal();
+  assert.equal(document.getElementById('clear-history-btn').classList.contains('hidden'), false);
+
+  api.deleteHistoryEntry(all[0].id);
+  assert.equal(api.loadHistory().length, 1);
+
+  api.clearHistory();
+  api.renderHistoryModal();
+  assert.equal(api.loadHistory().length, 0);
+  assert.equal(document.getElementById('clear-history-btn').classList.contains('hidden'), true);
 });
 
 console.log(`\n${passed} tests passed`);

@@ -2,6 +2,11 @@
 
 All notable changes to the scoreboard. Versions follow the order of merged pull requests; dates are commit dates.
 
+## 1.5.0 — 2026-12-03
+
+### Added
+- Match history: completed matches are saved automatically to `localStorage` (normalized by player id so side swaps stay accurate, preserved across `Reset`), and can be viewed from the new history button in the bottom control strip, grouped by local date with the most recent dates and matches first. Supports deleting individual entries and two-tap clearing of all history.
+
 ## 1.4.3 — 2026-12-03
 
 ### Fixed

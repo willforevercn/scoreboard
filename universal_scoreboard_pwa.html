@@ -138,6 +138,37 @@
     .modal-enter { opacity: 0; transform: scale(0.95); }
     .modal-enter-active { opacity: 1; transform: scale(1); transition: opacity 200ms ease-out, transform 200ms ease-out; }
 
+    /* Match history modal */
+    .history-body {
+      max-height: 55vh;
+      overflow-y: auto;
+      text-align: left;
+    }
+    .history-empty { padding: 1.5rem 0; }
+    .history-group > * + * { margin-top: 0.5rem; }
+    .history-date-hdr {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      padding: 0.125rem 0.25rem 0.25rem;
+    }
+    .history-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 0.875rem;
+      padding: 0.625rem 0.75rem;
+    }
+    .history-item > * + * { margin-top: 0.375rem; }
+    .history-del-btn {
+      color: #64748b;
+      padding: 0.2rem 0.35rem;
+      border-radius: 0.4rem;
+      line-height: 1;
+    }
+    .history-del-btn:hover { color: #f87171; background: rgba(239, 68, 68, 0.12); }
+
     /* --- Phone held horizontally (short viewport): force side-by-side halves
        even when the width is under the md: breakpoint, and tighten spacing. */
     @media (orientation: landscape) and (max-height: 500px) {
@@ -154,6 +185,7 @@
       .modal-card .w-12 { width: 2rem !important; height: 2rem !important; }
       #match-result { font-size: 1.5rem !important; }
       #match-games-list { padding: 0.5rem 0.75rem !important; row-gap: 0.125rem !important; }
+      .history-body { max-height: 52vh; }
     }
     /* --- Forced landscape ---
        Browsers can't lock orientation from a web page (iOS ignores the manifest
@@ -186,6 +218,7 @@
       .modal-card .w-12 { width: 2rem !important; height: 2rem !important; }
       #match-result { font-size: 1.5rem !important; }
       #match-games-list { padding: 0.5rem 0.75rem !important; row-gap: 0.125rem !important; }
+      .history-body { max-height: 52vw; }
 
     }
   </style>
@@ -205,13 +238,16 @@
         <span id="sets-team-2" class="font-score font-bold text-2xl sm:text-3xl leading-none">0</span>
       </div>
 
-      <!-- Floating controls (scorer-only): reset · swap · settings, over the bottom seam -->
+      <!-- Floating controls (scorer-only): reset · swap · history · settings, over the bottom seam -->
       <div id="control-strip" class="absolute bottom-2 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
         <button id="reset-btn" class="w-10 h-10 rounded-full bg-black/40 backdrop-blur border border-white/10 text-slate-200 hover:bg-black/60 transition flex items-center justify-center active:scale-95" title="Reset match">
           <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
         </button>
         <button id="swap-btn" class="w-10 h-10 rounded-full bg-black/40 backdrop-blur border border-white/10 text-slate-200 hover:bg-black/60 transition flex items-center justify-center active:scale-95" title="Swap sides">
           <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4" /><path d="M4 7h16" /><path d="m16 21 4-4-4-4" /><path d="M20 17H4" /></svg>
+        </button>
+        <button id="history-btn" class="w-10 h-10 rounded-full bg-black/40 backdrop-blur border border-white/10 text-slate-200 hover:bg-black/60 transition flex items-center justify-center active:scale-95" title="Match history">
+          <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
         </button>
         <button id="settings-btn" class="w-10 h-10 rounded-full bg-black/40 backdrop-blur border border-white/10 text-slate-200 hover:bg-black/60 transition flex items-center justify-center active:scale-95" title="Settings">
           <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></svg>
@@ -294,7 +330,7 @@
 
       <div class="flex items-center gap-3">
         <button id="save-settings-btn" class="flex-1 py-2.5 bg-white hover:bg-slate-200 font-bold text-slate-900 rounded-xl transition active:scale-95">Done</button>
-        <span class="text-[11px] text-slate-600 shrink-0">v1.4.3</span>
+        <span class="text-[11px] text-slate-600 shrink-0">v1.5.0</span>
       </div>
     </div>
   </div>
@@ -346,6 +382,22 @@
     </div>
   </div>
 
+  <!-- Match History Modal -->
+  <div id="history-modal" class="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="modal-card bg-[#161618] border border-white/10 rounded-3xl w-full max-w-lg p-5 shadow-2xl space-y-4 max-h-[94vh] overflow-y-auto text-slate-100">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Match history</h3>
+        <div class="flex items-center gap-2">
+          <button id="clear-history-btn" class="text-xs font-semibold text-slate-400 hover:text-white px-2 py-1 rounded-lg hidden">Clear all</button>
+          <button id="close-history-btn" class="text-slate-400 hover:text-white p-1 rounded-lg" title="Close">
+            <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+          </button>
+        </div>
+      </div>
+      <div id="history-list" class="history-body space-y-3"></div>
+    </div>
+  </div>
+
   </div><!-- /full-height -->
 
   <!-- JavaScript App Engine Logic -->
@@ -370,6 +422,88 @@
     // Everything except the live wake-lock handle is saved after every render, so a
     // reload, app switch or tab eviction mid-match doesn't lose the score.
     const STORAGE_KEY = 'scoreboard.match.v1';
+    const HISTORY_KEY = 'scoreboard.history.v1';
+    const MAX_HISTORY = 200;
+    const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    function toLocalDateKey(ts) {
+      const d = new Date(ts);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+    function formatDateLabel(dateKey, nowTs = Date.now()) {
+      const today = toLocalDateKey(nowTs);
+      if (dateKey === today) return `Today · ${dateKey}`;
+      const yesterday = toLocalDateKey(nowTs - 86400000);
+      if (dateKey === yesterday) return `Yesterday · ${dateKey}`;
+      return dateKey;
+    }
+    function formatTimeLabel(ts) {
+      const d = new Date(ts);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+    function saveHistory(list) {
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, MAX_HISTORY)));
+      } catch (e) {}
+    }
+    function buildMatchRecord(endedAt = Date.now()) {
+      const p1 = state.team1.id === 1 ? state.team1 : state.team2;
+      const p2 = state.team1.id === 1 ? state.team2 : state.team1;
+      const winnerId = p1.sets >= p2.sets ? p1.id : p2.id;
+      const games = state.games.map(g => {
+        const same = g.id1 === p1.id;
+        return {
+          s1: same ? g.t1 : g.t2,
+          s2: same ? g.t2 : g.t1,
+          winnerId: g.winnerId
+        };
+      });
+      return {
+        id: `${endedAt.toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        endedAt,
+        dateKey: toLocalDateKey(endedAt),
+        bestOf: state.bestOf,
+        winnerId,
+        p1: { id: p1.id, name: p1.name || 'Home', sets: p1.sets, color: LEGACY_COLORS[p1.color] || p1.color },
+        p2: { id: p2.id, name: p2.name || 'Away', sets: p2.sets, color: LEGACY_COLORS[p2.color] || p2.color },
+        games
+      };
+    }
+    function recordMatchHistory(endedAt = Date.now()) {
+      const list = loadHistory();
+      list.unshift(buildMatchRecord(endedAt));
+      saveHistory(list);
+    }
+    function deleteHistoryEntry(id) {
+      const next = loadHistory().filter(item => item.id !== id);
+      saveHistory(next);
+      return next;
+    }
+    function clearHistory() {
+      try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    }
+    function groupHistoryByDate(entries) {
+      const sorted = [...entries].sort((a, b) => (b.endedAt || 0) - (a.endedAt || 0));
+      const groups = new Map();
+      for (const item of sorted) {
+        const key = item.dateKey || toLocalDateKey(item.endedAt || 0);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(item);
+      }
+      return Array.from(groups.entries())
+        .sort((a, b) => b[0].localeCompare(a[0]))
+        .map(([dateKey, items]) => ({ dateKey, items }));
+    }
     function saveState() {
       try {
         const { wakeLock, ...persisted } = state;
@@ -685,6 +819,7 @@
       if (matchWon) state.matchOver = true;
       renderUI();
       if (matchWon) {
+        recordMatchHistory();
         showMatchSummary();
         announceMatchResult();
       } else {
@@ -716,7 +851,6 @@
       document.getElementById('match-result').textContent = `${champion} wins ${winSets} : ${loseSets}`;
       const list = document.getElementById('match-games-list');
       list.innerHTML = '';
-      const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
       // Header row: team names shown once, like a table header (rows below only carry scores)
       const header = document.createElement('div');
@@ -750,6 +884,73 @@
       document.getElementById('match-summary-modal').classList.remove('hidden');
       playAudioTone(1200, 'sine', 0.35);
       triggerHapticFeedback([120, 80, 120, 80, 200]);
+    }
+
+    let confirmClearHistory = false;
+    function resetClearHistoryConfirm() {
+      confirmClearHistory = false;
+      const btn = document.getElementById('clear-history-btn');
+      btn.textContent = 'Clear all';
+    }
+    function renderHistoryModal() {
+      const listEl = document.getElementById('history-list');
+      const clearBtn = document.getElementById('clear-history-btn');
+      const entries = loadHistory();
+      resetClearHistoryConfirm();
+      clearBtn.classList.toggle('hidden', entries.length === 0);
+      listEl.innerHTML = '';
+
+      if (entries.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'history-empty text-xs text-slate-400 text-center';
+        empty.textContent = 'No completed matches yet.';
+        listEl.appendChild(empty);
+        return;
+      }
+
+      const groups = groupHistoryByDate(entries);
+      groups.forEach(({ dateKey, items }) => {
+        const section = document.createElement('div');
+        section.className = 'history-group';
+        const hdr = document.createElement('div');
+        hdr.className = 'history-date-hdr';
+        hdr.textContent = formatDateLabel(dateKey);
+        section.appendChild(hdr);
+
+        items.forEach((m) => {
+          const card = document.createElement('div');
+          card.className = 'history-item';
+          const w1 = m.winnerId === m.p1.id;
+          const dot1 = (themeClasses[m.p1.color] || themeClasses.orange).dot;
+          const dot2 = (themeClasses[m.p2.color] || themeClasses.white).dot;
+          const c1 = w1 ? 'text-amber-400 font-bold' : 'text-slate-400';
+          const c2 = w1 ? 'text-slate-400' : 'text-amber-400 font-bold';
+          const gamesText = (m.games || []).map(g => `${g.s1}-${g.s2}`).join('  ·  ');
+          card.innerHTML =
+            `<div class="flex items-center justify-between gap-2">` +
+              `<span class="text-[11px] text-slate-400 font-score">${esc(formatTimeLabel(m.endedAt))} · Bo${Number(m.bestOf) || 5}</span>` +
+              `<button class="history-del-btn text-xs" data-del-id="${esc(m.id)}" title="Delete match" aria-label="Delete match">✕</button>` +
+            `</div>` +
+            `<div class="flex items-center justify-between gap-2 text-sm">` +
+              `<div class="flex items-center gap-1.5 min-w-0 flex-1">` +
+                `<span class="w-3 h-3 rounded-full ${dot1} shrink-0"></span>` +
+                `<span class="truncate ${c1}">${esc(m.p1.name)}</span>` +
+              `</div>` +
+              `<div class="font-score font-bold shrink-0 px-2">` +
+                `<span class="${c1}">${Number(m.p1.sets)}</span>` +
+                `<span class="text-slate-500"> : </span>` +
+                `<span class="${c2}">${Number(m.p2.sets)}</span>` +
+              `</div>` +
+              `<div class="flex items-center justify-end gap-1.5 min-w-0 flex-1">` +
+                `<span class="truncate ${c2}">${esc(m.p2.name)}</span>` +
+                `<span class="w-3 h-3 rounded-full ${dot2} shrink-0"></span>` +
+              `</div>` +
+            `</div>` +
+            (gamesText ? `<div class="font-score text-xs text-slate-400 text-center">${esc(gamesText)}</div>` : '');
+          section.appendChild(card);
+        });
+        listEl.appendChild(section);
+      });
     }
 
     // --- Render Logic ---
@@ -936,6 +1137,32 @@
         settingsModal.classList.remove('hidden');
       });
       document.getElementById('close-settings-btn').addEventListener('click', () => settingsModal.classList.add('hidden'));
+
+      // Match History Modal logic
+      const historyModal = document.getElementById('history-modal');
+      document.getElementById('history-btn').addEventListener('click', () => {
+        renderHistoryModal();
+        historyModal.classList.remove('hidden');
+      });
+      document.getElementById('close-history-btn').addEventListener('click', () => {
+        resetClearHistoryConfirm();
+        historyModal.classList.add('hidden');
+      });
+      document.getElementById('history-list').addEventListener('click', (e) => {
+        const delBtn = e.target && e.target.closest ? e.target.closest('[data-del-id]') : null;
+        if (!delBtn) return;
+        deleteHistoryEntry(delBtn.dataset.delId);
+        renderHistoryModal();
+      });
+      document.getElementById('clear-history-btn').addEventListener('click', () => {
+        if (!confirmClearHistory) {
+          confirmClearHistory = true;
+          document.getElementById('clear-history-btn').textContent = 'Confirm clear?';
+          return;
+        }
+        clearHistory();
+        renderHistoryModal();
+      });
 
       // Upright-phone layout
       document.querySelectorAll('.layout-opt').forEach(btn => {
