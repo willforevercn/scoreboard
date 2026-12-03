@@ -14,6 +14,7 @@ const code = html.match(/<script>([\s\S]*)<\/script>/)[1]
 const els = {};
 const mk = (id) => els[id] || (els[id] = {
   id, textContent: '', value: '', className: '', dataset: {}, attrs: {}, style: { setProperty() {} },
+  _listeners: {},
   setAttribute(k, v) { this.attrs[k] = v; },
   classList: {
     _s: new Set(),
@@ -22,7 +23,10 @@ const mk = (id) => els[id] || (els[id] = {
     toggle(c, on) { on ? this._s.add(c) : this._s.delete(c); },
     contains(c) { return this._s.has(c); }
   },
-  appendChild() {}, addEventListener() {}, set innerHTML(v) {}, get innerHTML() { return ''; }
+  appendChild() {},
+  addEventListener(type, fn) { (this._listeners[type] ||= []).push(fn); },
+  dispatch(type, evt = {}) { (this._listeners[type] || []).forEach((fn) => fn({ stopPropagation() {}, ...evt })); },
+  set innerHTML(v) {}, get innerHTML() { return ''; }
 });
 let store = {};
 global.localStorage = {
@@ -49,8 +53,10 @@ global.console = { ...console, warn() {} };   // silence AudioContext warnings f
 
 // Evaluate the app script in this scope; expose what we need.
 const api = eval(code + `
-  ;({ state, updateScore, swapTeams, confirmGameWin, getServingTeam, setServingTeam, isDecidingGame,
-      resetAll, renderUI, saveState, loadSavedState, isMatchInProgress, applySavedState, teamName, isCJK, isRotated, isStacked, upAxisDelta, applyLayout })`);
+  ;({ state, updateScore, swapTeams, confirmGameWin, undoWinningPoint, getServingTeam, setServingTeam, isDecidingGame,
+      resetAll, renderUI, saveState, loadSavedState, isMatchInProgress, applySavedState, teamName, isCJK, isRotated,
+      isStacked, upAxisDelta, applyLayout, setupGestureHandlers, canSelectBestOf,
+      loadHistory, recordMatchHistory, deleteHistoryEntry, clearHistory, groupHistoryByDate, toLocalDateKey, formatDateLabel, renderHistoryModal })`);
 const { state } = api;
 
 function fresh(overrides = {}) {
@@ -191,6 +197,150 @@ test('follow-system layout: stacked when upright, side by side when sideways; sw
     assert.ok(!document.documentElement.classList.contains('layout-stack'));
     assert.equal(api.upAxisDelta({ clientX: 0, clientY: 50 }, { clientX: 0, clientY: 0 }), -50);
   } finally { window.matchMedia = orig; }
+});
+
+test('match end persists matchOver: true and is not flagged as in progress', () => {
+  fresh();
+  state.team1.sets = 2; state.team1.score = 11; state.team2.score = 4;
+  state.pendingWin = { winner: 1 };
+  api.confirmGameWin();
+  assert.ok(state.matchOver);
+  const saved = api.loadSavedState();
+  assert.equal(saved.matchOver, true);
+  assert.equal(api.isMatchInProgress(saved), false);
+});
+
+test('applySavedState migrates legacy stack layout and undoWinningPoint restores score', () => {
+  fresh();
+  api.applySavedState({
+    team1: { name: 'A', score: 11, sets: 0, color: 'red', id: 1 },
+    team2: { name: 'B', score: 9, sets: 0, color: 'blue', id: 2 },
+    layout: 'stack',
+    pendingWin: { winner: 1 }
+  });
+  assert.equal(state.layout, 'auto');
+  assert.equal(state.team1.color, 'orange');
+  api.undoWinningPoint();
+  assert.equal(state.pendingWin, null);
+  assert.equal(state.team1.score, 10);
+});
+
+test('bestOf cannot be shrunk below already-won sets mid-match', () => {
+  fresh();
+  state.team1.sets = 2; state.team2.sets = 1;
+  assert.equal(api.canSelectBestOf(3), false);
+  assert.equal(api.canSelectBestOf(5), true);
+  state.matchOver = true;
+  assert.equal(api.canSelectBestOf(3), true);
+});
+
+test('gestures: 12px tap drift, horizontal swipe ignored, vertical swipe, hybrid mouse+touch', () => {
+  fresh();
+  const origMatchMedia = window.matchMedia;
+  const hadTouch = 'ontouchstart' in window;
+  window.matchMedia = () => ({ matches: false });   // normal landscape
+  window.ontouchstart = null;
+  try {
+    const zone = mk('tap-zone-gesture-test');
+    zone._listeners = {};
+    api.setupGestureHandlers('tap-zone-gesture-test', 1);
+
+    // 12px slight-drift tap -> +1 (and synthetic post-touch click within 500ms is ignored)
+    zone.dispatch('touchstart', { touches: [{ clientX: 100, clientY: 100 }] });
+    zone.dispatch('touchend', { changedTouches: [{ clientX: 108, clientY: 109 }] });
+    zone.dispatch('click');
+    assert.equal(state.team1.score, 1);
+
+    // horizontal swipe -> ignored (not +1)
+    zone.dispatch('touchstart', { touches: [{ clientX: 100, clientY: 100 }] });
+    zone.dispatch('touchend', { changedTouches: [{ clientX: 180, clientY: 104 }] });
+    assert.equal(state.team1.score, 1);
+
+    // vertical swipe up -> +1, swipe down -> -1
+    zone.dispatch('touchstart', { touches: [{ clientX: 100, clientY: 150 }] });
+    zone.dispatch('touchend', { changedTouches: [{ clientX: 105, clientY: 90 }] });
+    assert.equal(state.team1.score, 2);
+    zone.dispatch('touchstart', { touches: [{ clientX: 100, clientY: 90 }] });
+    zone.dispatch('touchend', { changedTouches: [{ clientX: 102, clientY: 150 }] });
+    assert.equal(state.team1.score, 1);
+
+    // touchcancel clears start
+    zone.dispatch('touchstart', { touches: [{ clientX: 100, clientY: 100 }] });
+    zone.dispatch('touchcancel');
+    zone.dispatch('touchend', { changedTouches: [{ clientX: 100, clientY: 100 }] });
+    assert.equal(state.team1.score, 1);
+
+    // fresh element with mouse click on touch-capable device ('ontouchstart' in window)
+    const hybrid = mk('tap-zone-hybrid-test');
+    hybrid._listeners = {};
+    api.setupGestureHandlers('tap-zone-hybrid-test', 2);
+    hybrid.dispatch('click');
+    assert.equal(state.team2.score, 1);
+  } finally {
+    window.matchMedia = origMatchMedia;
+    if (!hadTouch) delete window.ontouchstart;
+  }
+});
+
+test('match history: auto-recorded on match end (survives swaps & resetAll)', () => {
+  api.clearHistory();
+  fresh();
+  // Game 1: Percy (id 1) wins 11-6 -> auto swaps sides (Li id 2 on left, Percy id 1 on right)
+  state.team1.score = 11; state.team2.score = 6; state.pendingWin = { winner: 1 }; api.confirmGameWin();
+  // Game 2: Percy (now team2) wins 11-4 -> auto swaps back
+  state.team2.score = 11; state.team1.score = 4; state.pendingWin = { winner: 2 }; api.confirmGameWin();
+  // Game 3: Percy (team1) wins 11-8 -> match over 3-0
+  state.team1.score = 11; state.team2.score = 8; state.pendingWin = { winner: 1 }; api.confirmGameWin();
+
+  const list = api.loadHistory();
+  assert.equal(list.length, 1);
+  assert.equal(list[0].winnerId, 1);
+  assert.deepEqual([list[0].p1.name, list[0].p1.sets, list[0].p2.name, list[0].p2.sets], ['Percy', 3, 'Li', 0]);
+  assert.deepEqual(list[0].games.map(g => [g.s1, g.s2]), [[11, 6], [11, 4], [11, 8]]);
+
+  // Resetting current match must not clear match history
+  api.resetAll();
+  assert.equal(api.loadHistory().length, 1);
+});
+
+test('match history: grouped by date descending, most recent match first within each day', () => {
+  const tOld = new Date(2026, 11, 1, 18, 0).getTime();
+  const tMid1 = new Date(2026, 11, 2, 10, 0).getTime();
+  const tMid2 = new Date(2026, 11, 2, 21, 30).getTime();
+  const tNew = new Date(2026, 11, 3, 9, 15).getTime();
+
+  const groups = api.groupHistoryByDate([
+    { id: 'old', endedAt: tOld, dateKey: api.toLocalDateKey(tOld) },
+    { id: 'mid1', endedAt: tMid1, dateKey: api.toLocalDateKey(tMid1) },
+    { id: 'new', endedAt: tNew, dateKey: api.toLocalDateKey(tNew) },
+    { id: 'mid2', endedAt: tMid2, dateKey: api.toLocalDateKey(tMid2) }
+  ]);
+
+  assert.deepEqual(groups.map(g => g.dateKey), ['2026-12-03', '2026-12-02', '2026-12-01']);
+  assert.deepEqual(groups[1].items.map(i => i.id), ['mid2', 'mid1']);
+  assert.equal(api.formatDateLabel('2026-12-03', tNew), 'Today · 2026-12-03');
+  assert.equal(api.formatDateLabel('2026-12-02', tNew), 'Yesterday · 2026-12-02');
+  assert.equal(api.formatDateLabel('2026-12-01', tNew), '2026-12-01');
+});
+
+test('match history: delete single entry, render modal, and clear all', () => {
+  api.clearHistory();
+  fresh();
+  api.recordMatchHistory(new Date(2026, 11, 2, 15, 0).getTime());
+  api.recordMatchHistory(new Date(2026, 11, 3, 9, 0).getTime());
+  const all = api.loadHistory();
+  assert.equal(all.length, 2);
+
+  api.renderHistoryModal();
+  assert.equal(document.getElementById('clear-history-btn').classList.contains('hidden'), false);
+
+  api.deleteHistoryEntry(all[0].id);
+  assert.equal(api.loadHistory().length, 1);
+
+  api.clearHistory();
+  api.renderHistoryModal();
+  assert.equal(api.loadHistory().length, 0);
+  assert.equal(document.getElementById('clear-history-btn').classList.contains('hidden'), true);
 });
 
 console.log(`\n${passed} tests passed`);

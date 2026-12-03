@@ -32,15 +32,23 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 3000) : null;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, ctrl ? { signal: ctrl.signal } : undefined)
       .then((res) => {
+        if (timer) clearTimeout(timer);
         if (res && res.ok && new URL(e.request.url).origin === self.location.origin) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy)).catch(() => {});
         }
         return res;
       })
-      .catch(() => caches.match(e.request).then((hit) => hit || caches.match('./universal_scoreboard_pwa.html')))
+      .catch(() => {
+        if (timer) clearTimeout(timer);
+        return caches.match(e.request).then((hit) =>
+          hit || (e.request.mode === 'navigate' ? caches.match('./universal_scoreboard_pwa.html') : Response.error())
+        );
+      })
   );
 });
