@@ -39,10 +39,16 @@ global.document = {
   head: { appendChild() {} }, addEventListener() {}, documentElement: mk('html'), visibilityState: 'visible'
 };
 const spoken = [];
+const utterances = [];
 global.window = {
   addEventListener() {}, innerWidth: 844, innerHeight: 390, scrollTo() {},
   matchMedia: () => ({ matches: false }),
-  speechSynthesis: { speak: (u) => spoken.push(u.lang === 'zh-CN' ? `[zh]${u.text}` : u.text), cancel: () => spoken.push('<cancel>') }
+  speechSynthesis: {
+    speaking: false,
+    pending: false,
+    speak: (u) => { utterances.push(u); spoken.push(u.lang === 'zh-CN' ? `[zh]${u.text}` : u.text); },
+    cancel: () => { spoken.push('<cancel>'); window.speechSynthesis.speaking = false; window.speechSynthesis.pending = false; }
+  }
 };
 global.SpeechSynthesisUtterance = function (t) { this.text = t; };
 Object.defineProperty(global, 'navigator', { value: {}, configurable: true });
@@ -54,13 +60,17 @@ global.console = { ...console, warn() {} };   // silence AudioContext warnings f
 // Evaluate the app script in this scope; expose what we need.
 const api = eval(code + `
   ;({ state, updateScore, swapTeams, confirmGameWin, undoWinningPoint, getServingTeam, setServingTeam, isDecidingGame,
-      resetAll, renderUI, saveState, loadSavedState, isMatchInProgress, applySavedState, teamName, isCJK, isRotated,
-      isStacked, upAxisDelta, applyLayout, setupGestureHandlers, canSelectBestOf,
+      resetAll, renderUI, saveState, loadSavedState, isMatchInProgress, applySavedState, restorePreferences, teamName, isCJK, isRotated,
+      isStacked, upAxisDelta, applyLayout, setupGestureHandlers, canSelectBestOf, activeUtterances,
       loadHistory, recordMatchHistory, deleteHistoryEntry, clearHistory, groupHistoryByDate, toLocalDateKey, formatDateLabel, renderHistoryModal })`);
 const { state } = api;
 
 function fresh(overrides = {}) {
   spoken.length = 0;
+  utterances.length = 0;
+  window.speechSynthesis.speaking = false;
+  window.speechSynthesis.pending = false;
+  api.activeUtterances.clear();
   Object.assign(state, {
     team1: { name: 'Percy', score: 0, sets: 0, color: 'orange', id: 1 },
     team2: { name: 'Li', score: 0, sets: 0, color: 'white', id: 2 },
@@ -123,7 +133,7 @@ test('deciding game: swap at 5, announced, only once', () => {
   spoken.length = 0;
   api.updateScore(1, 1);
   assert.ok(state.midGameSwapped);
-  assert.deepEqual(spoken, ['<cancel>', 'Change Sides', '5 - 3, Percy Serve'.replace('3', '0')]);
+  assert.deepEqual(spoken, ['Change Sides', '5 - 0, Percy Serve']);
   api.updateScore(1, 1); api.updateScore(2, 1); api.updateScore(2, 1); api.updateScore(2, 1); api.updateScore(2, 1); api.updateScore(2, 1);
   assert.equal(spoken.filter((s) => s === 'Change Sides').length, 1);
 });
@@ -149,10 +159,10 @@ test('a Chinese name is spoken in Mandarin, the rest of the call stays English',
   fresh({ team1: { name: '小明', score: 0, sets: 0, color: 'orange', id: 1 } });
   assert.ok(api.isCJK('小明') && !api.isCJK('Li'));
   spoken.length = 0; api.updateScore(1, 1);
-  assert.deepEqual(spoken, ['<cancel>', '1 - 0,', '[zh]小明', 'Serve']);
+  assert.deepEqual(spoken, ['1 - 0,', '[zh]小明', 'Serve']);
   // English name: one merged utterance, as before
   fresh(); spoken.length = 0; api.updateScore(1, 1);
-  assert.deepEqual(spoken, ['<cancel>', '1 - 0, Percy Serve']);
+  assert.deepEqual(spoken, ['1 - 0, Percy Serve']);
   // game win with a Chinese winner
   state.team1.score = 10; state.team2.score = 5; state.team1.name = '小明'; spoken.length = 0; api.updateScore(1, 1);
   assert.deepEqual(spoken, ['[zh]小明', 'wins Game 1, 11 - 5']);
@@ -341,6 +351,68 @@ test('match history: delete single entry, render modal, and clear all', () => {
   api.renderHistoryModal();
   assert.equal(api.loadHistory().length, 0);
   assert.equal(document.getElementById('clear-history-btn').classList.contains('hidden'), true);
+});
+
+test('iOS speech safety: only cancels when speaking/pending, retains active utterances until onend', () => {
+  fresh();
+  // Idle: no cancel() before speak()
+  api.updateScore(1, 1);
+  assert.deepEqual(spoken, ['1 - 0, Percy Serve']);
+  assert.equal(api.activeUtterances.size, 1);
+  utterances[utterances.length - 1].onend();
+  assert.equal(api.activeUtterances.size, 0);
+
+  // Speaking: cancel() fires to interrupt stale score call
+  spoken.length = 0;
+  window.speechSynthesis.speaking = true;
+  api.updateScore(1, 1);
+  assert.deepEqual(spoken, ['<cancel>', '0 - 2, Li Serve']);
+});
+
+test('deciding game: undoing the 5th point reverts automatic side swap and re-arms it', () => {
+  fresh(); state.team1.sets = 2; state.team2.sets = 2; state.team1.score = 4; state.team2.score = 3;
+  api.updateScore(1, 1);                                     // 5-3 -> auto swaps (Li id 2 on left, Percy id 1 on right)
+  assert.equal(state.midGameSwapped, true);
+  assert.equal(state.team2.id, 1);
+  assert.equal(state.team2.score, 5);
+
+  // Undo the 5th point -> both scores < 5 -> swaps back and re-arms
+  api.updateScore(2, -1);
+  assert.equal(state.midGameSwapped, false);
+  assert.equal(state.team1.id, 1);
+  assert.equal(state.team1.score, 4);
+
+  // Reaching 5 again triggers the swap properly
+  api.updateScore(1, 1);
+  assert.equal(state.midGameSwapped, true);
+  assert.equal(state.team2.id, 1);
+});
+
+test('restorePreferences preserves player id/colour alignment after a swapped finished match', () => {
+  fresh();
+  api.swapTeams();                                           // team1 is now Li (id 2, white), team2 is Percy (id 1, orange)
+  state.matchOver = true;
+  api.saveState();
+  const saved = api.loadSavedState();
+
+  // Simulate fresh launch with default slots (id 1 orange on left, id 2 white on right)
+  fresh({
+    team1: { name: 'Home', score: 0, sets: 0, color: 'orange', id: 1 },
+    team2: { name: 'Away', score: 0, sets: 0, color: 'white', id: 2 }
+  });
+  api.restorePreferences(saved);
+  assert.deepEqual([state.team1.id, state.team1.name, state.team1.color], [1, 'Percy', 'orange']);
+  assert.deepEqual([state.team2.id, state.team2.name, state.team2.color], [2, 'Li', 'white']);
+});
+
+test('applySavedState handles malformed/partial saved data safely', () => {
+  fresh();
+  api.applySavedState({ team1: { name: 'X', score: -5 }, bestOf: 99, games: 'bad', layout: 'weird' });
+  assert.equal(state.team1.name, 'X');
+  assert.equal(state.team1.score, 0);
+  assert.equal(state.bestOf, 5);
+  assert.deepEqual(state.games, []);
+  assert.equal(state.layout, 'rotate');
 });
 
 console.log(`\n${passed} tests passed`);

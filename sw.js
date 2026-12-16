@@ -1,7 +1,7 @@
 // Scoreboard service worker — network-first with cache fallback.
 // Always try the network so an installed app picks up new versions immediately;
 // fall back to the cached copy when offline. Bump CACHE_NAME on breaking changes.
-const CACHE_NAME = 'scoreboard-v3';
+const CACHE_NAME = 'scoreboard-v4';
 const PRECACHE = [
   './',
   './index.html',
@@ -34,8 +34,10 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), 3000) : null;
+  const fetchOpts = { cache: 'no-cache' };
+  if (ctrl) fetchOpts.signal = ctrl.signal;
   e.respondWith(
-    fetch(e.request, ctrl ? { signal: ctrl.signal } : undefined)
+    fetch(e.request, fetchOpts)
       .then((res) => {
         if (timer) clearTimeout(timer);
         if (res && res.ok && new URL(e.request.url).origin === self.location.origin) {
@@ -46,7 +48,7 @@ self.addEventListener('fetch', (e) => {
       })
       .catch(() => {
         if (timer) clearTimeout(timer);
-        return caches.match(e.request).then((hit) =>
+        return caches.match(e.request, { ignoreSearch: true }).then((hit) =>
           hit || (e.request.mode === 'navigate' ? caches.match('./universal_scoreboard_pwa.html') : Response.error())
         );
       })

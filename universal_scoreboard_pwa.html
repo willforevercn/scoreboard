@@ -110,24 +110,19 @@
       opacity: 0.28;
       transition: opacity 200ms ease;
       min-height: 2.75rem;
-      padding: 0.5rem 0.9rem !important;
-      font-size: 0.75rem !important;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.75rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
     .half.serving .serve-tag { opacity: 1; }
 
-    /* Bottom control strip: generous mobile tap targets */
-    #control-strip { gap: 0.75rem !important; }
-    #control-strip button { width: 3rem !important; height: 3rem !important; }
-    #control-strip button svg { width: 1.25rem !important; height: 1.25rem !important; }
-
     /* Modal buttons: comfortable touch targets */
     .modal-card .opt,
     #sound-toggle-btn {
       min-height: 2.875rem;
-      padding: 0.625rem 0.875rem !important;
+      padding: 0.625rem 0.875rem;
     }
     #close-settings-btn,
     #close-history-btn {
@@ -139,8 +134,8 @@
     }
     #clear-history-btn {
       min-height: 2.5rem;
-      padding: 0.5rem 0.875rem !important;
-      font-size: 0.8125rem !important;
+      padding: 0.5rem 0.875rem;
+      font-size: 0.8125rem;
     }
     #resume-new-btn, #resume-continue-btn,
     #save-settings-btn,
@@ -148,8 +143,6 @@
     #undo-point-btn, #confirm-game-btn,
     #close-summary-btn, #new-match-btn {
       min-height: 3rem;
-      padding-top: 0.75rem !important;
-      padding-bottom: 0.75rem !important;
     }
 
     /* Settings option chips: selected state (own rule so it can't lose to utility order) */
@@ -196,7 +189,6 @@
       flex-shrink: 0;
     }
     .history-top-btn { pointer-events: auto; }
-    .history-top-btn svg { width: 1.25rem !important; height: 1.25rem !important; }
     .history-body {
       max-height: 55vh;
       overflow-y: auto;
@@ -269,21 +261,22 @@
       /* the notch is now along one side of the rotated content */
       html:not(.layout-stack) .corner-l { left: max(0.75rem, env(safe-area-inset-top)); }
       html:not(.layout-stack) .corner-r { right: max(0.75rem, env(safe-area-inset-top)); }
-      #scoreboard-grid { gap: 0.375rem !important; }
+      html:not(.layout-stack) #scoreboard-grid { gap: 0.375rem !important; }
       /* vw/vh are swapped relative to the rotated content */
       html:not(.layout-stack) .score-digit { font-size: min(38vh, 80vw) !important; }
-      .team-name-input { font-size: 1rem !important; }
-      #sets-pill { padding: 0.125rem 0.75rem !important; }
-      #sets-pill span { font-size: 1.25rem !important; }
-      .sets-spacer, .history-top-btn { width: 2.625rem; height: 2.625rem; }
-      #control-strip { bottom: 0.375rem !important; }
-      .modal-card { padding: 0.75rem 1rem !important; max-height: 94vw !important; overflow-y: auto !important; }
-      .modal-card > * + * { margin-top: 0.5rem !important; }
-      .modal-card h3 { font-size: 1rem !important; }
-      .modal-card .w-12 { width: 2rem !important; height: 2rem !important; }
-      #match-result { font-size: 1.5rem !important; }
-      #match-games-list { padding: 0.5rem 0.75rem !important; row-gap: 0.125rem !important; }
-      .history-body { max-height: 52vw; }
+      html:not(.layout-stack) .team-name-input { font-size: 1rem !important; }
+      html:not(.layout-stack) #sets-pill { padding: 0.125rem 0.75rem !important; }
+      html:not(.layout-stack) #sets-pill span { font-size: 1.25rem !important; }
+      html:not(.layout-stack) .sets-spacer,
+      html:not(.layout-stack) .history-top-btn { width: 2.625rem; height: 2.625rem; }
+      html:not(.layout-stack) #control-strip { bottom: 0.375rem !important; }
+      html:not(.layout-stack) .modal-card { padding: 0.75rem 1rem !important; max-height: 94vw !important; overflow-y: auto !important; }
+      html:not(.layout-stack) .modal-card > * + * { margin-top: 0.5rem !important; }
+      html:not(.layout-stack) .modal-card h3 { font-size: 1rem !important; }
+      html:not(.layout-stack) .modal-card .w-12 { width: 2rem !important; height: 2rem !important; }
+      html:not(.layout-stack) #match-result { font-size: 1.5rem !important; }
+      html:not(.layout-stack) #match-games-list { padding: 0.5rem 0.75rem !important; row-gap: 0.125rem !important; }
+      html:not(.layout-stack) .history-body { max-height: 52vw; }
 
     }
   </style>
@@ -305,20 +298,20 @@
           <span id="sets-team-2" class="font-score font-bold text-2xl sm:text-3xl leading-none">0</span>
         </div>
         <button id="history-btn" class="history-top-btn rounded-full bg-black/40 backdrop-blur border border-white/10 text-slate-200 hover:bg-black/60 transition flex items-center justify-center active:scale-95" title="Match history">
-          <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+          <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
         </button>
       </div>
 
       <!-- Floating controls (scorer-only): reset · swap · settings, over the bottom seam -->
-      <div id="control-strip" class="absolute bottom-2 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
-        <button id="reset-btn" class="w-10 h-10 rounded-full bg-black/40 backdrop-blur border border-white/10 text-slate-200 hover:bg-black/60 transition flex items-center justify-center active:scale-95" title="Reset match">
-          <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
+      <div id="control-strip" class="absolute bottom-2 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3">
+        <button id="reset-btn" class="w-12 h-12 rounded-full bg-black/40 backdrop-blur border border-white/10 text-slate-200 hover:bg-black/60 transition flex items-center justify-center active:scale-95" title="Reset match">
+          <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
         </button>
-        <button id="swap-btn" class="w-10 h-10 rounded-full bg-black/40 backdrop-blur border border-white/10 text-slate-200 hover:bg-black/60 transition flex items-center justify-center active:scale-95" title="Swap sides">
-          <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4" /><path d="M4 7h16" /><path d="m16 21 4-4-4-4" /><path d="M20 17H4" /></svg>
+        <button id="swap-btn" class="w-12 h-12 rounded-full bg-black/40 backdrop-blur border border-white/10 text-slate-200 hover:bg-black/60 transition flex items-center justify-center active:scale-95" title="Swap sides">
+          <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4" /><path d="M4 7h16" /><path d="m16 21 4-4-4-4" /><path d="M20 17H4" /></svg>
         </button>
-        <button id="settings-btn" class="w-10 h-10 rounded-full bg-black/40 backdrop-blur border border-white/10 text-slate-200 hover:bg-black/60 transition flex items-center justify-center active:scale-95" title="Settings">
-          <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></svg>
+        <button id="settings-btn" class="w-12 h-12 rounded-full bg-black/40 backdrop-blur border border-white/10 text-slate-200 hover:bg-black/60 transition flex items-center justify-center active:scale-95" title="Settings">
+          <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></svg>
         </button>
       </div>
 
@@ -333,7 +326,7 @@
           <input id="name-team-1" type="text" value="Home" class="team-name-input bg-transparent text-base sm:text-lg font-semibold focus:outline-none focus:border-b border-white/40 truncate w-full min-w-0" placeholder="Team Name">
         </div>
         <!-- SERVE tag (outer bottom corner); tap to manually set this team as server -->
-        <button id="serve-tag-1" data-team="1" class="serve-tag corner-l absolute bottom-2 z-20 px-2 py-1 rounded-md bg-black/25 text-white text-[10px] sm:text-xs font-bold tracking-widest active:scale-95" title="Tap to set this team as server">SERVE</button>
+        <button id="serve-tag-1" data-team="1" class="serve-tag corner-l absolute bottom-2 z-20 rounded-md bg-black/25 text-white font-bold tracking-widest active:scale-95" title="Tap to set this team as server">SERVE</button>
       </section>
 
       <!-- Team 2 half -->
@@ -345,7 +338,7 @@
           <input id="name-team-2" type="text" value="Away" class="team-name-input bg-transparent text-base sm:text-lg font-semibold opacity-85 text-right focus:outline-none focus:border-b border-white/40 truncate w-full min-w-0" placeholder="Team Name">
           <span id="color-indicator-2" class="w-3 h-3 rounded-full bg-white shrink-0"></span>
         </div>
-        <button id="serve-tag-2" data-team="2" class="serve-tag corner-r absolute bottom-2 z-20 px-2 py-1 rounded-md bg-black/25 text-white text-[10px] sm:text-xs font-bold tracking-widest active:scale-95" title="Tap to set this team as server">SERVE</button>
+        <button id="serve-tag-2" data-team="2" class="serve-tag corner-r absolute bottom-2 z-20 rounded-md bg-black/25 text-white font-bold tracking-widest active:scale-95" title="Tap to set this team as server">SERVE</button>
       </section>
 
     </main>
@@ -357,8 +350,8 @@
       <h3 class="text-lg font-bold text-white">Continue the last match?</h3>
       <p id="resume-summary" class="font-score text-slate-300 text-sm"></p>
       <div class="flex gap-3 pt-2">
-        <button id="resume-new-btn" class="flex-1 py-2.5 bg-white/5 border border-white/10 hover:bg-white/10 text-slate-200 font-semibold rounded-xl transition">New match</button>
-        <button id="resume-continue-btn" class="flex-1 py-2.5 bg-white hover:bg-slate-200 text-slate-900 font-semibold rounded-xl transition">Continue</button>
+        <button id="resume-new-btn" class="flex-1 py-3 bg-white/5 border border-white/10 hover:bg-white/10 text-slate-200 font-semibold rounded-xl transition">New match</button>
+        <button id="resume-continue-btn" class="flex-1 py-3 bg-white hover:bg-slate-200 text-slate-900 font-semibold rounded-xl transition">Continue</button>
       </div>
     </div>
   </div>
@@ -397,8 +390,8 @@
       </div>
 
       <div class="flex items-center gap-3">
-        <button id="save-settings-btn" class="flex-1 py-2.5 bg-white hover:bg-slate-200 font-bold text-slate-900 rounded-xl transition active:scale-95">Done</button>
-        <span class="text-[11px] text-slate-600 shrink-0">v1.5.0</span>
+        <button id="save-settings-btn" class="flex-1 py-3 bg-white hover:bg-slate-200 font-bold text-slate-900 rounded-xl transition active:scale-95">Done</button>
+        <span class="text-[11px] text-slate-600 shrink-0">v1.5.1</span>
       </div>
     </div>
   </div>
@@ -412,8 +405,8 @@
       <h3 class="text-lg font-bold text-white">Reset the match?</h3>
       <p class="text-xs text-slate-400">This clears both scores and sets, and can't be undone.</p>
       <div class="flex gap-3 pt-2">
-        <button id="cancel-reset-btn" class="flex-1 py-2.5 bg-white/5 border border-white/10 hover:bg-white/10 text-slate-200 font-semibold rounded-xl transition">Cancel</button>
-        <button id="confirm-reset-btn" class="flex-1 py-2.5 bg-red-600 hover:bg-red-500 text-white font-semibold rounded-xl transition">Reset</button>
+        <button id="cancel-reset-btn" class="flex-1 py-3 bg-white/5 border border-white/10 hover:bg-white/10 text-slate-200 font-semibold rounded-xl transition">Cancel</button>
+        <button id="confirm-reset-btn" class="flex-1 py-3 bg-red-600 hover:bg-red-500 text-white font-semibold rounded-xl transition">Reset</button>
       </div>
     </div>
   </div>
@@ -428,8 +421,8 @@
       <p id="game-win-score" class="font-score text-5xl font-black text-white tracking-widest">11 : 0</p>
       <p class="text-xs text-slate-400">Confirm to record this game and start the next one.</p>
       <div class="flex gap-3 pt-2">
-        <button id="undo-point-btn" class="flex-1 py-2.5 bg-white/5 border border-white/10 hover:bg-white/10 text-slate-200 font-semibold rounded-xl transition">Undo point</button>
-        <button id="confirm-game-btn" class="flex-1 py-2.5 bg-white hover:bg-slate-200 text-slate-900 font-semibold rounded-xl transition">Confirm</button>
+        <button id="undo-point-btn" class="flex-1 py-3 bg-white/5 border border-white/10 hover:bg-white/10 text-slate-200 font-semibold rounded-xl transition">Undo point</button>
+        <button id="confirm-game-btn" class="flex-1 py-3 bg-white hover:bg-slate-200 text-slate-900 font-semibold rounded-xl transition">Confirm</button>
       </div>
     </div>
   </div>
@@ -444,8 +437,8 @@
       <p id="match-result" class="text-3xl font-black text-white">Home wins 3 : 0</p>
       <div id="match-games-list" class="bg-white/5 border border-white/10 rounded-2xl p-3.5 grid gap-y-1.5" style="grid-template-columns: auto 1fr auto 1fr;"></div>
       <div class="flex gap-3 pt-2">
-        <button id="close-summary-btn" class="flex-1 py-2.5 bg-white/5 border border-white/10 hover:bg-white/10 text-slate-200 font-semibold rounded-xl transition">Close</button>
-        <button id="new-match-btn" class="flex-1 py-2.5 bg-white hover:bg-slate-200 text-slate-900 font-semibold rounded-xl transition">New match</button>
+        <button id="close-summary-btn" class="flex-1 py-3 bg-white/5 border border-white/10 hover:bg-white/10 text-slate-200 font-semibold rounded-xl transition">Close</button>
+        <button id="new-match-btn" class="flex-1 py-3 bg-white hover:bg-slate-200 text-slate-900 font-semibold rounded-xl transition">New match</button>
       </div>
     </div>
   </div>
@@ -504,7 +497,9 @@
     function formatDateLabel(dateKey, nowTs = Date.now()) {
       const today = toLocalDateKey(nowTs);
       if (dateKey === today) return `Today · ${dateKey}`;
-      const yesterday = toLocalDateKey(nowTs - 86400000);
+      const y = new Date(nowTs);
+      y.setDate(y.getDate() - 1);
+      const yesterday = toLocalDateKey(y.getTime());
       if (dateKey === yesterday) return `Yesterday · ${dateKey}`;
       return dateKey;
     }
@@ -590,15 +585,54 @@
         saved.team1.sets > 0 || saved.team2.sets > 0 ||
         (saved.games && saved.games.length > 0));
     }
+    function normalizeTeam(savedTeam, fallback) {
+      const t = savedTeam && typeof savedTeam === 'object' ? savedTeam : {};
+      const colorKey = LEGACY_COLORS[t.color] || t.color;
+      return {
+        name: typeof t.name === 'string' ? t.name : fallback.name,
+        score: Number.isFinite(t.score) && t.score >= 0 ? Math.floor(t.score) : fallback.score,
+        sets: Number.isFinite(t.sets) && t.sets >= 0 ? Math.floor(t.sets) : fallback.sets,
+        color: themeClasses[colorKey] ? colorKey : fallback.color,
+        id: t.id === 1 || t.id === 2 ? t.id : fallback.id
+      };
+    }
     function applySavedState(saved) {
-      const { savedAt, wakeLock, ...rest } = saved;
-      Object.assign(state, rest);
+      if (!saved || typeof saved !== 'object') return;
+      state.team1 = normalizeTeam(saved.team1, state.team1);
+      state.team2 = normalizeTeam(saved.team2, state.team2);
+      if (Number.isFinite(saved.targetScore) && saved.targetScore > 0) state.targetScore = saved.targetScore;
+      if ([3, 5, 7].includes(saved.bestOf)) state.bestOf = saved.bestOf;
+      if (Array.isArray(saved.games)) state.games = saved.games;
+      if (saved.firstServer === 1 || saved.firstServer === 2) state.firstServer = saved.firstServer;
+      state.pendingWin = saved.pendingWin && (saved.pendingWin.winner === 1 || saved.pendingWin.winner === 2)
+        ? { winner: saved.pendingWin.winner } : null;
+      state.matchOver = Boolean(saved.matchOver);
+      state.midGameSwapped = Boolean(saved.midGameSwapped);
+      if (saved.layout === 'rotate' || saved.layout === 'auto' || saved.layout === 'stack') {
+        state.layout = saved.layout === 'stack' ? 'auto' : saved.layout;
+      }
+      if (typeof saved.soundEnabled === 'boolean') state.soundEnabled = saved.soundEnabled;
       state.wakeLock = null;
-      if (state.layout === 'stack') state.layout = 'auto';
-      state.team1.color = LEGACY_COLORS[state.team1.color] || state.team1.color;
-      state.team2.color = LEGACY_COLORS[state.team2.color] || state.team2.color;
       document.getElementById('name-team-1').value = state.team1.name;
       document.getElementById('name-team-2').value = state.team2.name;
+    }
+    function restorePreferences(saved) {
+      if (!saved || typeof saved !== 'object') return;
+      if ([3, 5, 7].includes(saved.bestOf)) state.bestOf = saved.bestOf;
+      state.soundEnabled = saved.soundEnabled !== false;
+      if (saved.layout === 'rotate' || saved.layout === 'auto' || saved.layout === 'stack') {
+        state.layout = saved.layout === 'stack' ? 'auto' : saved.layout;
+      }
+      if (saved.team1 && saved.team2) {
+        // Match by stable player id so a finished match that ended swapped
+        // doesn't swap player colours when starting a fresh session.
+        const p1 = saved.team1.id === 1 ? saved.team1 : (saved.team2.id === 1 ? saved.team2 : saved.team1);
+        const p2 = p1 === saved.team1 ? saved.team2 : saved.team1;
+        state.team1.name = typeof p1.name === 'string' ? p1.name : state.team1.name;
+        state.team2.name = typeof p2.name === 'string' ? p2.name : state.team2.name;
+        document.getElementById('name-team-1').value = state.team1.name;
+        document.getElementById('name-team-2').value = state.team2.name;
+      }
     }
 
     // Color Maps for Dynamic UI Theme Switching
@@ -649,13 +683,26 @@
     const en = (text) => ({ text, lang: 'en-US' });
     const nameSeg = (n) => { const t = teamName(n); return { text: t, lang: isCJK(t) ? 'zh-CN' : 'en-US' }; };
 
+    // Strong references to active utterances prevent WebKit from GC'ing them mid-speech.
+    const activeUtterances = new Set();
+    function cancelSpeech() {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        // Avoid calling cancel() when idle: iOS Safari can silently drop the next speak().
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (e) {}
+      activeUtterances.clear();
+    }
+
     function speakSegments(segments, interrupt = false) {
       if (!state.soundEnabled) return;
       if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
       try {
         // Per-point score calls interrupt whatever is still being said, so rapid
         // scoring never leaves a backlog of stale scores playing out.
-        if (interrupt) window.speechSynthesis.cancel();
+        if (interrupt) cancelSpeech();
         const merged = [];
         for (const seg of segments) {
           const last = merged[merged.length - 1];
@@ -666,6 +713,10 @@
           const utter = new SpeechSynthesisUtterance(seg.text);
           utter.lang = seg.lang;
           utter.rate = 1.05;
+          activeUtterances.add(utter);
+          const release = () => activeUtterances.delete(utter);
+          utter.onend = release;
+          utter.onerror = release;
           window.speechSynthesis.speak(utter);
         }
       } catch (e) {
@@ -713,7 +764,13 @@
         state.midGameSwapped = true;
         swappedThisPoint = true;
         // Clear any stale score call so "Change Sides" is heard immediately...
-        if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        cancelSpeech();
+        swapTeams();
+      } else if (delta < 0 && state.midGameSwapped && isDecidingGame() && state.team1.score < 5 && state.team2.score < 5) {
+        // Undid the point that triggered the 5-point swap: swap back and re-arm.
+        state.midGameSwapped = false;
+        swappedThisPoint = true;
+        cancelSpeech();
         swapTeams();
       }
 
@@ -805,30 +862,26 @@
     }
 
     // Table tennis service rotation: every 2 points, and every 1 point once both sides reach deuce (target - 1)
-    function getServingTeam() {
+    function getServeRotation() {
       const s1 = state.team1.score;
       const s2 = state.team2.score;
       const total = s1 + s2;
       const deuceStart = (state.targetScore - 1) * 2;
       const inDeuce = state.targetScore > 0 && s1 >= state.targetScore - 1 && s2 >= state.targetScore - 1;
-      const rotation = inDeuce
+      return inDeuce
         ? Math.floor(deuceStart / 2) + (total - deuceStart)
         : Math.floor(total / 2);
+    }
+
+    function getServingTeam() {
+      const rotation = getServeRotation();
       return rotation % 2 === 0 ? state.firstServer : (state.firstServer === 1 ? 2 : 1);
     }
 
     // Manually set which team is currently serving (e.g. picking who serves first in Game 1).
     // Solves for the firstServer value that makes getServingTeam() return teamNum right now.
     function setServingTeam(teamNum) {
-      const s1 = state.team1.score;
-      const s2 = state.team2.score;
-      const total = s1 + s2;
-      const deuceStart = (state.targetScore - 1) * 2;
-      const inDeuce = state.targetScore > 0 && s1 >= state.targetScore - 1 && s2 >= state.targetScore - 1;
-      const rotation = inDeuce
-        ? Math.floor(deuceStart / 2) + (total - deuceStart)
-        : Math.floor(total / 2);
-
+      const rotation = getServeRotation();
       state.firstServer = rotation % 2 === 0 ? teamNum : (teamNum === 1 ? 2 : 1);
 
       playAudioTone(650, 'sine', 0.08);
@@ -1185,6 +1238,7 @@
       const resetModal = document.getElementById('confirm-modal');
       document.getElementById('reset-btn').addEventListener('click', () => resetModal.classList.remove('hidden'));
       document.getElementById('cancel-reset-btn').addEventListener('click', () => resetModal.classList.add('hidden'));
+      resetModal.addEventListener('click', (e) => { if (e.target === resetModal) resetModal.classList.add('hidden'); });
       document.getElementById('confirm-reset-btn').addEventListener('click', () => {
         resetAll();
         resetModal.classList.add('hidden');
@@ -1193,7 +1247,7 @@
       // Audio & Wake Lock
       document.getElementById('sound-toggle-btn').addEventListener('click', () => {
         state.soundEnabled = !state.soundEnabled;
-        if (!state.soundEnabled && 'speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        if (!state.soundEnabled) cancelSpeech();
         updateSoundIcon();
         saveState();
       });
@@ -1205,6 +1259,7 @@
         settingsModal.classList.remove('hidden');
       });
       document.getElementById('close-settings-btn').addEventListener('click', () => settingsModal.classList.add('hidden'));
+      settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.add('hidden'); });
 
       // Match History Modal logic
       const historyModal = document.getElementById('history-modal');
@@ -1212,10 +1267,12 @@
         renderHistoryModal();
         historyModal.classList.remove('hidden');
       });
-      document.getElementById('close-history-btn').addEventListener('click', () => {
+      const closeHistory = () => {
         resetClearHistoryConfirm();
         historyModal.classList.add('hidden');
-      });
+      };
+      document.getElementById('close-history-btn').addEventListener('click', closeHistory);
+      historyModal.addEventListener('click', (e) => { if (e.target === historyModal) closeHistory(); });
       document.getElementById('history-list').addEventListener('click', (e) => {
         const delBtn = e.target && e.target.closest ? e.target.closest('[data-del-id]') : null;
         if (!delBtn) return;
@@ -1260,13 +1317,15 @@
       // Game & match flow
       document.getElementById('confirm-game-btn').addEventListener('click', confirmGameWin);
       document.getElementById('undo-point-btn').addEventListener('click', undoWinningPoint);
+      const summaryModal = document.getElementById('match-summary-modal');
       document.getElementById('new-match-btn').addEventListener('click', () => {
-        document.getElementById('match-summary-modal').classList.add('hidden');
+        summaryModal.classList.add('hidden');
         resetAll();
       });
       document.getElementById('close-summary-btn').addEventListener('click', () => {
-        document.getElementById('match-summary-modal').classList.add('hidden');
+        summaryModal.classList.add('hidden');
       });
+      summaryModal.addEventListener('click', (e) => { if (e.target === summaryModal) summaryModal.classList.add('hidden'); });
 
       // Resume dialog
       const resumeModal = document.getElementById('resume-modal');
@@ -1318,15 +1377,8 @@
               `${teamName(1)} ${state.team1.score} : ${state.team2.score} ${teamName(2)}  ·  sets ${state.team1.sets} : ${state.team2.sets}`;
             document.getElementById('resume-modal').classList.remove('hidden');
           } else {
-            // carry over preferences and names, start fresh scores
-            state.bestOf = saved.bestOf || state.bestOf;
-            state.soundEnabled = saved.soundEnabled !== false;
-            if (saved.layout) state.layout = saved.layout === 'stack' ? 'auto' : saved.layout;
-            if (saved.team1 && saved.team2) {
-              state.team1.name = saved.team1.name; state.team2.name = saved.team2.name;
-              document.getElementById('name-team-1').value = state.team1.name;
-              document.getElementById('name-team-2').value = state.team2.name;
-            }
+            // carry over preferences and names (aligned by player id), start fresh scores
+            restorePreferences(saved);
           }
         } catch (e) { console.warn('Could not restore saved match', e); }
       }

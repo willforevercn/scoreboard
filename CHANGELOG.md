@@ -2,6 +2,21 @@
 
 All notable changes to the scoreboard. Versions follow the order of merged pull requests; dates are commit dates.
 
+## 1.5.1 — 2026-12-16
+
+### Changed
+- Enlarged mobile touch targets for the bottom control strip, `SERVE` tags, top history button, and modal action buttons; moved the history button next to the top sets pill and cleaned up redundant `!important` overrides in favor of direct Tailwind sizing classes.
+- Tapping the backdrop now closes the Settings, Match history, Reset confirmation, and Match summary dialogs.
+
+### Fixed
+- Follow-system portrait (stacked) mode no longer applies rotated-mode `vw` max-height caps to modals and the match history list.
+- Reloading after a completed match that ended with swapped sides now restores player names by stable player id, preserving each player's digit colour.
+- Hardened iOS Safari Web Speech API announcements: `speechSynthesis.cancel()` is only called while speech is speaking/pending, and active `SpeechSynthesisUtterance` instances are retained until `onend`/`onerror` to prevent WebKit GC mid-utterance.
+- Undoing the 5th point in a deciding game (dropping both scores below 5) now reverts the automatic side swap and re-arms the 5-point trigger.
+- `formatDateLabel` now computes "Yesterday" via calendar date arithmetic instead of subtracting 86,400,000 ms, avoiding DST transition bugs.
+- Service worker (`scoreboard-v4`) now fetches with `cache: 'no-cache'` to bypass GitHub Pages' 10-minute HTTP cache on deploys, with `ignoreSearch: true` cache matching.
+- Hardened `applySavedState()` against malformed/partial `localStorage` payloads and added `.gitattributes` to enforce LF line endings.
+
 ## 1.5.0 — 2026-12-03
 
 ### Added
