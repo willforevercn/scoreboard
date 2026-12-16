@@ -3,6 +3,7 @@
 *
 
 !.gitignore
+!.gitattributes
 !LICENSE
 !README.md
 !CHANGELOG.md
